@@ -1,0 +1,214 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Growth OS</title>
+<style>
+:root{--bg:#0d1826;--panel:#16283c;--line:#25384f;--ink:#eaf1f7;--mut:#9fb2c4;--teal:#6fb7d6;--green:#37b26f;--gold:#e3b23c;--red:#e8654f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% -10%,#17324c 0%,#0d1826 60%);color:var(--ink);
+font:16px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding:18px 16px 60px;max-width:720px;margin:0 auto}
+h1{font-size:24px;letter-spacing:-.3px}.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.streak{text-align:right;font-size:12px;color:var(--mut)}.streak b{display:block;font-size:26px;color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px;margin:12px 0}
+.card h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.hab{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.hab:last-child{border-bottom:none}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--mut);flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#0d1826;transition:.15s}
+.hab.done .box{background:var(--green);border-color:var(--green)}
+.hab .t{flex:1}.hab .m{color:var(--mut);font-size:12px}
+.hab.done .t{color:var(--mut);text-decoration:line-through}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}.bar>i{display:block;height:100%;background:var(--green);width:0;transition:.3s}
+.pending{font-size:12px;color:var(--gold);margin-top:8px}
+.drill .q{font-size:18px;font-weight:600;line-height:1.35}.drill .u{color:var(--mut);font-size:13px;margin-top:8px}
+.chip{display:inline-block;background:#0d1826;border:1px solid var(--line);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--teal);margin-bottom:8px}
+a{color:var(--teal);text-decoration:none}
+.watch a{display:block;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px}
+.watch a:last-child{border-bottom:none}.watch a span{color:var(--mut);font-size:12px}
+.rag .d{font-size:14px;color:var(--ink);margin-top:6px}.rag .name{font-size:20px;font-weight:700;color:#fff}
+.note{width:100%;background:#0d1826;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font:14px inherit;margin-top:8px;resize:vertical}
+.foot{color:var(--mut);font-size:11px;text-align:center;margin-top:22px;line-height:1.6}
+.reset{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+</style></head><body>
+
+<div class=top>
+  <div><h1>Daily Growth OS</h1><div class=sub id=today></div></div>
+  <div class=streak><b id=streak>0</b>day streak</div>
+</div>
+
+<div class=card>
+  <h2>◎ Today's plan</h2>
+  <div id=habits></div>
+  <div class=bar><i id=barfill></i></div>
+  <div class=pending id=pending></div>
+</div>
+
+<div class="card drill">
+  <h2>🗣 Picture-language — say it plainly</h2>
+  <div class=chip>Communication · Track A</div>
+  <div class=q id=metaphor></div>
+  <div class=u id=metaphor_u></div>
+</div>
+
+<div class="card drill">
+  <h2>🧩 Simplify it — the Feynman drill</h2>
+  <div class=chip>Communication · Track B</div>
+  <div class=q id=simplify></div>
+  <div class=u>Explain it in <b>2 sentences</b> a smart 12-year-old gets. No acronyms. One everyday comparison. Say it out loud.</div>
+</div>
+
+<div class="card drill">
+  <h2>👔 Executive presence — one habit</h2>
+  <div class=chip>Communication · Track C</div>
+  <div class=q id=presence></div>
+  <div class=u>Use it in your very next meeting or message.</div>
+</div>
+
+<div class="card rag">
+  <h2>🔎 RAG / pipeline — concept of the day</h2>
+  <div class=chip>Expertise · stay top-of-field</div>
+  <div class=name id=ragname></div>
+  <div class=d id=ragdef></div>
+  <div class=d style="margin-top:8px"><a id=raglink target=_blank rel=noopener>↗ Read the latest on this (arXiv)</a></div>
+  <div class=d style="color:var(--mut);margin-top:6px">The morning Scout drops the full brief + audio to your Downloads.</div>
+</div>
+
+<div class="card watch">
+  <h2>🎬 Watch, don't scroll</h2>
+  <div id=watchpick style="font-size:13px;color:var(--gold);margin-bottom:8px"></div>
+  <div id=watchlist></div>
+</div>
+
+<div class=card>
+  <h2>✍️ EB-1 · tonight's journal</h2>
+  <textarea class=note id=eb1note rows=3 placeholder="One line: what did I do today that strengthens the EB-1 story? (auto-saves)"></textarea>
+</div>
+
+<div style="text-align:center;margin-top:16px"><button class=reset onclick="if(confirm('Reset today only?')){delete store[key()];save();render()}">reset today</button></div>
+<div class=foot>Private · saved only on this device · nothing uploaded.<br>The more expert you become, the simpler you speak.</div>
+
+<script>
+const DAY=86400000, key=()=> new Date().toISOString().slice(0,10);
+const idx=()=> Math.floor(Date.now()/DAY); // deterministic daily index
+let store=JSON.parse(localStorage.getItem('dgos')||'{}');
+function save(){localStorage.setItem('dgos',JSON.stringify(store));}
+function day(){return store[key()]||(store[key()]={h:{},eb1:''});}
+
+const HABITS=[
+ {id:'med',t:'Meditation',m:'5 min'},
+ {id:'ex',t:'Exercise',m:'30 min'},
+ {id:'jrnl',t:'Journaling',m:'10 min · tonight'},
+ {id:'eb1',t:'EB-1 article / evidence update',m:'1 action'},
+];
+const METAPHORS=[
+ ["You don't fatten the cow by weighing it.","Measuring a thing isn't improving it — great for any 'more dashboards' debate."],
+ ["Talk to the fire, not the smoke.","Push past the symptom to the root cause."],
+ ["A hundred small leaks sink the boat as fast as one big hole.","Small data-integrity gaps add up to failure."],
+ ["Two captains sink the canoe.","Name one owner, or nothing moves."],
+ ["You can't unburn the toast.","Some actions can't be reversed — gate them."],
+ ["The map is not the trail.","A model isn't the real process."],
+ ["Chasing two rabbits, you catch none.","Pick one big desire this season."],
+ ["Don't build the fence after the horse is gone.","Design the control before the failure."],
+ ["One clear word beats ten clever ones.","Say it plain."],
+ ["The river doesn't rush, yet it always arrives.","Steady beats frantic."],
+ ["A full basket is quiet.","Real confidence doesn't need volume."],
+ ["Sharpen the axe before you swing.","Prep is the work."],
+ ["You can't pour from a dry well.","Rest is a requirement, not a reward."],
+ ["Small stones turn the biggest wheels.","Little habits move big outcomes."],
+ ["A calm sea never made a skilled sailor.","The hard case is the teacher."],
+ ["Don't salt the field you'll plant tomorrow.","Never burn a bridge you may cross."],
+ ["The best time to dig the well is before you're thirsty.","Build the capability early."],
+ ["Plant the tree whose shade you won't sit in.","Play the long game."],
+ ["You can't cross the river by staring at the water.","Stop analyzing; take the step."],
+ ["The loudest drum is often the emptiest.","Substance over noise."],
+ ["One hand can't tie a bundle.","This needs the team."],
+ ["Every path looks short until you walk it.","Respect the effort a plan will take."],
+ ["Still water drowns you too.","Quiet risk is still risk."],
+ ["Count the harvest, not the seeds.","Judge by outcomes, not activity."],
+];
+const SIMPLIFY=["RAG (retrieval-augmented generation)","ALCOA+ data integrity","a CAPA","a digital twin","process validation / PPQ","GraphRAG","the escalation reflex","why AI 'hallucinates'","a deviation","EU GMP Annex 1 contamination control","context of use (model risk)","RAPTOR / tree-based retrieval","segregation of duties","quality risk management","a reranker in a RAG pipeline","what a 483 is","chunking (and why it matters)","Computer Software Assurance (CSA)","the difference between a shadow and a digital twin","late-interaction retrieval (ColBERT)"];
+const PRESENCE=[
+ "Pause 2 full seconds before you answer. Silence reads as confidence.",
+ "Lead with the one-sentence headline, then the detail. Not the reverse.",
+ "Cut one hedge word today: 'just', 'maybe', 'I think', 'kind of'.",
+ "Speak 15% slower. Let the last word of each sentence land.",
+ "End statements going DOWN in tone, not up. No question-marks on facts.",
+ "Answer in one breath, then stop. Don't fill the silence.",
+ "Replace 'does that make sense?' with a pause and eye contact.",
+ "Say the number first. 'We saved 71%.' Then explain.",
+ "Say 'I recommend', not 'we could maybe'. Own the call.",
+ "Use a 3-beat answer: what · so-what · now-what.",
+ "Before the meeting, write your ONE sentence. Say only that if rushed.",
+ "Hold one thought's worth of eye contact before looking away.",
+ "Trim your answer to half its length. Then deliver it.",
+ "Name the takeaway out loud: 'The one thing to remember is…'.",
+ "Ask one sharp question instead of giving three opinions.",
+ "Slow your first sentence most. It sets your whole tempo.",
+];
+const RAG=[
+ ["GraphRAG","Builds a knowledge graph from your docs, then answers using entities and their relationships — strong for 'connect the dots across many documents' questions.","GraphRAG knowledge graph retrieval"],
+ ["RAPTOR (tree RAG)","Clusters and summarizes chunks into a tree, so the model can retrieve at the right altitude — a whole section's gist or one exact line.","RAPTOR recursive tree retrieval"],
+ ["Contextual Retrieval","Prepends a short context blurb to each chunk before embedding, so retrieval doesn't lose the 'what document / what section' around a fact.","contextual retrieval chunk embedding"],
+ ["HyDE","Has the model write a hypothetical answer first, then retrieves documents similar to that answer — often beats retrieving on the raw question.","HyDE hypothetical document embeddings"],
+ ["ColBERT / late interaction","Matches every query word against every document word (not one blob vector), so it catches precise term-level matches — great for regulated text.","ColBERT late interaction retrieval"],
+ ["Reranking (cross-encoder)","A second, slower model re-scores the top hits for true relevance before they reach the LLM — the cheapest big accuracy win in a pipeline.","cross-encoder reranker RAG"],
+ ["CRAG (Corrective RAG)","Grades whether retrieved docs are actually relevant; if not, it corrects course (e.g., web search) before answering.","corrective RAG CRAG"],
+ ["Self-RAG","Trains the model to decide when to retrieve and to critique its own output with reflection tokens.","Self-RAG reflection retrieval"],
+ ["KAG (Knowledge-Augmented Gen.)","Fuses a knowledge graph with retrieval for logical, multi-hop reasoning over professional/regulated domains.","KAG knowledge augmented generation"],
+ ["Semantic chunking","Splits documents at meaning boundaries (topics/sections) instead of fixed token counts, so a chunk is one coherent idea.","semantic chunking retrieval"],
+ ["CAG (Cache-Augmented Gen.)","Puts the whole corpus in a long context window and caches it — skips retrieval entirely when the corpus is small enough.","cache augmented generation long context"],
+ ["Multi-query expansion","Rewrites your question into several phrasings, retrieves for each, and merges — raises recall on tricky queries.","multi-query RAG expansion"],
+ ["Agentic RAG","An agent plans, retrieves in steps, and decides what to fetch next — retrieval as a loop, not a single shot.","agentic RAG retrieval planning"],
+ ["Fact/citation verification","Post-checks every claim in the answer against the retrieved passages — the piece regulated domains need most.","RAG citation faithfulness verification"],
+];
+const WATCH=[
+ ["Chris Anderson — TED's secret to great public speaking","idea-first storytelling"],
+ ["Nancy Duarte — The secret structure of great talks","the shape of a persuasive talk"],
+ ["Julian Treasure — How to speak so people want to listen","voice & delivery"],
+ ["Patrick Winston (MIT) — How to Speak","the classic lecture on speaking"],
+ ["Steve Jobs — 2005 Stanford commencement","story + simplicity"],
+ ["Amy Cuddy — Your body language may shape who you are","presence"],
+ ["Simon Sinek — Start With Why","framing a message"],
+ ["Film: The King's Speech","voice, nerves, presence"],
+ ["Film: Thank You for Smoking","framing & persuasion"],
+ ["Film: 12 Angry Men","one voice shifting a room"],
+ ["Feynman — explaining magnets (interview)","the art of simple explanation"],
+ ["Film: Moneyball","explaining a hard idea simply"],
+];
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const pick=a=>a[idx()%a.length];
+
+function render(){
+  const d=day();
+  document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  // habits
+  const hc=document.getElementById('habits');hc.innerHTML='';
+  let done=0;const pend=[];
+  HABITS.forEach(h=>{
+    const on=!!d.h[h.id]; if(on)done++; else pend.push(h.t);
+    const el=document.createElement('div');el.className='hab'+(on?' done':'');
+    el.innerHTML=`<div class=box>${on?'✓':''}</div><div class=t>${h.t}</div><div class=m>${h.m}</div>`;
+    el.onclick=()=>{d.h[h.id]=!d.h[h.id];save();render();};
+    hc.appendChild(el);
+  });
+  document.getElementById('barfill').style.width=(done/HABITS.length*100)+'%';
+  document.getElementById('pending').textContent = pend.length? 'Pending: '+pend.join(' · ') : '✓ All done today. Well held.';
+  // drills
+  const m=pick(METAPHORS);document.getElementById('metaphor').textContent='“'+m[0]+'”';document.getElementById('metaphor_u').textContent=m[1];
+  document.getElementById('simplify').textContent='Explain: '+pick(SIMPLIFY);
+  document.getElementById('presence').textContent=pick(PRESENCE);
+  const r=pick(RAG);document.getElementById('ragname').textContent=r[0];document.getElementById('ragdef').textContent=r[1];
+  document.getElementById('raglink').href='https://arxiv.org/search/?searchtype=all&query='+encodeURIComponent(r[2]);
+  // watch
+  const wp=pick(WATCH);document.getElementById('watchpick').innerHTML='★ Today: <a target=_blank rel=noopener href="'+yt(wp[0])+'">'+wp[0]+'</a>';
+  const wl=document.getElementById('watchlist');wl.innerHTML='';
+  WATCH.forEach(w=>{const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href=yt(w[0]);a.innerHTML=w[0]+' <span>— '+w[1]+'</span>';wl.appendChild(a);});
+  // eb1 note
+  const ta=document.getElementById('eb1note');ta.value=d.eb1||'';ta.oninput=()=>{d.eb1=ta.value;save();};
+  // streak
+  let s=0;for(let i=0;i<400;i++){const dt=new Date(Date.now()-i*DAY).toISOString().slice(0,10);const rec=store[dt];if(rec&&HABITS.every(h=>rec.h&&rec.h[h.id])){s++;}else{if(i>0)break;}}
+  document.getElementById('streak').textContent=s;
+  save();
+}
+render();
+</script>
+</body></html>
